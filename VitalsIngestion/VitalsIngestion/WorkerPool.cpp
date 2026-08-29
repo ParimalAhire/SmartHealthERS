@@ -2,7 +2,7 @@
 #include <iostream>
 #include <cmath>
 
-WorkerPool::WorkerPool(std::vector<SafeQueue<VitalsReading>>& queues) : queues_(queues), patient_states_(queues.size()) {
+WorkerPool::WorkerPool(std::vector<SafeQueue<VitalsReading>>& queues, AlertConfirmationManager& alert_manager) : queues_(queues), patient_states_(queues.size()), alert_manager_(alert_manager) {
 }
 
 void WorkerPool::start() {
@@ -46,6 +46,7 @@ void WorkerPool::workerLoop(size_t worker_index) {
 			if (deviation > 30.0) {
 				std::cout << "ANOMALY: worker " << worker_index << " patient " << reading.patient_id
 					<< " heart_rate=" << reading.heart_rate << "\n";
+				alert_manager_.startConfirmationWindow(reading);
 			}
 			else {
 				std::cout << "normal: worker " << worker_index << " patient " << reading.patient_id

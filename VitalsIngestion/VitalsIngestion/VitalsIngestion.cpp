@@ -8,6 +8,8 @@
 #include "SafeQueue.h"
 #include "UdpListener.h"
 #include "WorkerPool.h"
+#include "ConsoleEventPublisher.h"
+#include "AlertConfirmationManager.h"
 
 int main()
 {
@@ -32,8 +34,11 @@ int main()
     //q.shutdown();
     //consumer.join();
 
+	ConsoleEventPublisher publisher;
+	AlertConfirmationManager alert_manager(publisher);
+
     UdpListener listener(9000,queue);
-    WorkerPool worker(queue);
+    WorkerPool worker(queue,alert_manager);
 
     listener.start();
     worker.start();
