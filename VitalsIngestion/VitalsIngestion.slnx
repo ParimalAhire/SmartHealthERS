@@ -1,0 +1,7 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="VitalsIngestion/VitalsIngestion.vcxproj" Id="2eff596f-77df-4707-9172-0568a09a7c59" />
+</Solution>
