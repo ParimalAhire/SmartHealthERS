@@ -144,6 +144,7 @@
     <ClCompile Include="WorkerPool.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="PatientState.h" />
     <ClInclude Include="SafeQueue.h" />
     <ClInclude Include="UdpListener.h" />
     <ClInclude Include="VitalsReading.h" />

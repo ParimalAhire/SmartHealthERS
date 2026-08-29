@@ -38,5 +38,8 @@
     <ClInclude Include="WorkerPool.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="PatientState.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>

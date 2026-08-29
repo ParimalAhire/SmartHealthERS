@@ -1,28 +1,58 @@
 #include "WorkerPool.h"
 #include <iostream>
+#include <cmath>
 
-WorkerPool::WorkerPool(SafeQueue<VitalsReading>& queue) : queue_(queue) {
+WorkerPool::WorkerPool(std::vector<SafeQueue<VitalsReading>>& queues) : queues_(queues), patient_states_(queues.size()) {
 }
 
 void WorkerPool::start() {
-	worker_ = std::thread(&WorkerPool::workerLoop, this);
+	for (size_t i = 0; i < queues_.size(); ++i) {
+		workers_.emplace_back(&WorkerPool::workerLoop, this, i);
+	}
 }
 
 void WorkerPool::stop() {
-	queue_.shutdown();
-	worker_.join();
+	for (auto& queue : queues_) {
+		queue.shutdown();
+	}
+	for (auto& worker : workers_) {
+		worker.join();
+	}
 }
 
-void WorkerPool::workerLoop() {
+void WorkerPool::workerLoop(size_t worker_index) {
 	VitalsReading reading;
-	while (queue_.pop(reading)) {
-		if (reading.heart_rate > 200) {
-			std::cout << "ANOMALY: patient " << reading.patient_id
-				<< " heart_rate=" << reading.heart_rate << "\n";
-		} else {
-			std::cout << "normal: patient " << reading.patient_id
+	while (queues_[worker_index].pop(reading)) {
+		PatientState& state = patient_states_[worker_index][reading.patient_id];
+
+		state.readings.push_back(reading);
+		if (state.readings.size() > 5) {
+			state.readings.pop_front();
+		}
+
+		double sum = 0.0;
+		for (const auto& r : state.readings) {
+			sum += r.heart_rate;
+		}
+		state.running_avg_hr = sum / state.readings.size();
+
+		if (state.readings.size() < 3) {
+			std::cout << "warming up: worker " << worker_index << " patient " << reading.patient_id
 				<< " heart_rate=" << reading.heart_rate << "\n";
 		}
+		else {
+			double deviation = std::abs(reading.heart_rate - state.running_avg_hr);
+
+			if (deviation > 30.0) {
+				std::cout << "ANOMALY: worker " << worker_index << " patient " << reading.patient_id
+					<< " heart_rate=" << reading.heart_rate << "\n";
+			}
+			else {
+				std::cout << "normal: worker " << worker_index << " patient " << reading.patient_id
+					<< " heart_rate=" << reading.heart_rate << "\n";
+			}
+		}
 	}
-	std::cout << "consumer exiting\n";
+
+	std::cout << "worker " << worker_index << " exiting\n";
 }

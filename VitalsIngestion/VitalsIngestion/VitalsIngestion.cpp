@@ -11,7 +11,8 @@
 
 int main()
 {
-    SafeQueue<VitalsReading> queue;
+    const size_t num_workers = 3;
+    std::vector<SafeQueue<VitalsReading>> queue(num_workers);
     //std::thread producer([&q]() {
     //    for (int i = 1; i <= 10; ++i) {
     //        q.push(i);

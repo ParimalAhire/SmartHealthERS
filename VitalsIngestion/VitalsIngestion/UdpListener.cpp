@@ -3,7 +3,7 @@
 #include <iostream>
 #include <cstring>
 
-UdpListener::UdpListener(uint16_t port, SafeQueue<VitalsReading>& queue) :port_(port),queue_(queue) {
+UdpListener::UdpListener(uint16_t port, std::vector<SafeQueue<VitalsReading>>& queues) :port_(port), queues_(queues) {
 }
 
 void UdpListener::start() {
@@ -29,7 +29,8 @@ void UdpListener::run() {
 
 		VitalsReading reading;
 		memcpy(&reading, buffer, sizeof(VitalsReading));
-		queue_.push(reading);
+		size_t worker_index = reading.patient_id % queues_.size();
+		queues_[worker_index].push(reading);
 
 		std::cout << "received " << bytesReceived << "bytes\n";
 	}
