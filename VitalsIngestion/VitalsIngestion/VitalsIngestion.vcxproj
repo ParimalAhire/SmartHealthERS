@@ -139,11 +139,17 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="AlertConfirmationManager.cpp" />
+    <ClCompile Include="ConsoleEventPublisher.cpp" />
     <ClCompile Include="UdpListener.cpp" />
     <ClCompile Include="VitalsIngestion.cpp" />
     <ClCompile Include="WorkerPool.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="AlertConfirmationManager.h" />
+    <ClInclude Include="ConsoleEventPublisher.h" />
+    <ClInclude Include="IEventPublisher.h" />
+    <ClInclude Include="PatientState.h" />
     <ClInclude Include="SafeQueue.h" />
     <ClInclude Include="UdpListener.h" />
     <ClInclude Include="VitalsReading.h" />

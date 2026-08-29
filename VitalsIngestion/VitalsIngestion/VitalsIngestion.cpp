@@ -8,10 +8,13 @@
 #include "SafeQueue.h"
 #include "UdpListener.h"
 #include "WorkerPool.h"
+#include "ConsoleEventPublisher.h"
+#include "AlertConfirmationManager.h"
 
 int main()
 {
-    SafeQueue<VitalsReading> queue;
+    const size_t num_workers = 3;
+    std::vector<SafeQueue<VitalsReading>> queue(num_workers);
     //std::thread producer([&q]() {
     //    for (int i = 1; i <= 10; ++i) {
     //        q.push(i);
@@ -31,8 +34,11 @@ int main()
     //q.shutdown();
     //consumer.join();
 
+	ConsoleEventPublisher publisher;
+	AlertConfirmationManager alert_manager(publisher);
+
     UdpListener listener(9000,queue);
-    WorkerPool worker(queue);
+    WorkerPool worker(queue,alert_manager);
 
     listener.start();
     worker.start();
